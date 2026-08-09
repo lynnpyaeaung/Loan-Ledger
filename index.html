@@ -42,7 +42,14 @@ import {initializeApp} from "https://www.gstatic.com/firebasejs/12.1.0/firebase-
 import {getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/12.1.0/firebase-auth.js";
 import {getFirestore,collection,addDoc,deleteDoc,doc,onSnapshot,query,orderBy} from "https://www.gstatic.com/firebasejs/12.1.0/firebase-firestore.js";
 
-const firebaseConfig={apiKey:"AIzaSyAcgCC8_79C8MX27XX1X9Lsbq0DYYlO_Q",authDomain:"loan-ledger-7a1ee.firebaseapp.com",projectId:"loan-ledger-7a1ee",storageBucket:"loan-ledger-7a1ee.firebasestorage.app",messagingSenderId:"19102450376",appId:"1:19102450376:web:10c85c2c954e3d1acb7c41"};
+cconst firebaseConfig = {
+  apiKey: "AIzaSyAcgCC8_79C8MX27XX1X9Lsbq0DYYlO_Q",
+  authDomain: "loan-ledger-a07ed.firebaseapp.com",
+  projectId: "loan-ledger-a07ed",
+  storageBucket: "loan-ledger-a07ed.appspot.com",
+  messagingSenderId: "799798182461",
+  appId: "1:799798182461:web:d886333b470cc4594ea054"
+};
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app),provider=new GoogleAuthProvider();
 const money=n=>new Intl.NumberFormat("en-US").format(Number(n)||0)+" Ks";
 
