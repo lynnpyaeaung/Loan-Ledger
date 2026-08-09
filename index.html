@@ -1,22 +1,73 @@
-<!doctype html><html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>အကြွေးစာရင်း Cloud</title>
-<style>
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Noto Sans Myanmar",sans-serif;background:#f5f7fb;color:#172033}.wrap{max-width:900px;margin:auto;padding:18px}.top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:16px}h1{margin:0;font-size:25px}.sub{color:#667085;font-size:13px;margin-top:4px}button{border:0;border-radius:10px;padding:11px 15px;font-weight:700;cursor:pointer;background:#1f6feb;color:#fff}.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}.card,.panel{background:#fff;border-radius:14px;padding:16px;box-shadow:0 2px 10px #0000000b}.label{font-size:13px;color:#667085}.num{font-size:22px;font-weight:800;margin-top:5px}form{display:grid;grid-template-columns:1.2fr 1fr 1fr 1.5fr auto;gap:8px}input,select{width:100%;padding:11px;border:1px solid #d9dee8;border-radius:9px;font-size:15px;background:#fff}.toolbar{display:flex;gap:8px;margin-bottom:10px}.toolbar input{flex:1}table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:11px 8px;border-bottom:1px solid #eef0f4;font-size:14px}th{color:#667085}.badge{padding:5px 8px;border-radius:20px;font-size:12px;font-weight:700}.due{background:#fff0f0;color:#c62828}.paid{background:#edf9f0;color:#218838}.actions button{padding:7px 9px;font-size:12px;background:#eef3fb;color:#1f4f8f;margin-right:4px}.actions .del{background:#fff0f0;color:#c62828}.empty{text-align:center;color:#98a2b3;padding:30px}.login{display:flex;gap:8px;align-items:center}.user{font-size:13px;color:#667085}@media(max-width:700px){.cards{grid-template-columns:1fr 1fr}.cards .card:last-child{grid-column:1/-1}.top{align-items:flex-start}.login{flex-direction:column;align-items:flex-end}form{grid-template-columns:1fr 1fr}.wide{grid-column:1/-1}table{min-width:700px}.tablebox{overflow:auto}}
-</style></head><body><div class="wrap">
-<div class="top"><div><h1>📒 အကြွေးစာရင်း</h1><div class="sub">Google Account ဖြင့် Login ဝင်ပြီး Cloud မှာ သိမ်းထားနိုင်ပါတယ်</div></div><div class="login"><span id="user" class="user"></span><button id="loginBtn">Google Login</button><button id="logoutBtn" style="display:none">Logout</button></div></div>
-<div id="app" style="display:none"><div class="cards"><div class="card"><div class="label">လူအရေအတွက်</div><div class="num" id="people">0</div></div><div class="card"><div class="label">အကြွေးစုစုပေါင်း</div><div class="num" id="total">0 Ks</div></div><div class="card"><div class="label">အကြွေးကျန်</div><div class="num" id="due">0 Ks</div></div></div>
-<div class="panel"><h3>➕ အကြွေးအသစ်ထည့်ရန်</h3><form id="form"><input id="name" placeholder="လူအမည်" required><input id="amount" type="number" min="0" placeholder="ငွေပမာဏ (Ks)" required><input id="date" type="date" required><input id="note" class="wide" placeholder="မှတ်ချက်"><button>သိမ်းမယ်</button></form></div>
-<div class="panel"><div class="toolbar"><input id="search" placeholder="🔎 လူအမည် / မှတ်ချက်နဲ့ရှာပါ"><select id="filter"><option value="all">အားလုံး</option><option value="due">မဆပ်ရသေး</option><option value="paid">ဆပ်ပြီး</option></select></div><div class="tablebox"><table><thead><tr><th>အမည်</th><th>ပမာဏ</th><th>ရက်စွဲ</th><th>မှတ်ချက်</th><th>အခြေအနေ</th><th>လုပ်ဆောင်ချက်</th></tr></thead><tbody id="rows"></tbody></table></div><div id="empty" class="empty">စာရင်းမရှိသေးပါ</div></div></div></div>
+<!doctype html><html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Noto Sans Myanmar",sans-serif;background:#f3f4f6;color:#1f2937}</style></head><body><div class="wrap">
+<div class="top"><div><h1>📑 အကြွေးစာရင်း</h1><div class="sub">Google Account ဖြင့် Login ဝင်ပြီး Cloud မှာ သိမ်းထားနိုင်ပါတယ်</div></div><button id="loginBtn" style="display:none">Google ဖြင့် ဝင်ရန်</button><div id="userApp" style="display:none"><span id="userEmail"></span> <button id="logoutBtn">Logout</button></div></div>
+<div id="app" style="display:none"><div class="cards"><div class="card">လူအရေအတွက်<br><b id="totalCount">0</b></div><div class="card">အကြွေးစုစုပေါင်း<br><b id="totalAmount">0 Ks</b></div><div class="card">အကြွေးကျန်<br><b id="totalBalance">0 Ks</b></div></div>
+<div class="panel"><h3>+ အကြွေးအသစ်ထည့်ရန်</h3><form id="form" class="toolbar">
+<input id="name" placeholder="လူနာမည်" required>
+<input id="amount" type="number" placeholder="ငွေပမာဏ (Ks)" required>
+<input id="date" placeholder="ရက်စွဲ" required>
+<input id="note" placeholder="မှတ်ချက်" required>
+<button type="submit" id="saveBtn">သိမ်းမယ်</button>
+</form></div>
+<div class="panel"><div class="toolbar"><input id="search" placeholder="🔍 လူအမည် / မှတ်ချက် ဖြင့် ရှာရန်"></div>
+<table width="100%"><thead><tr><th>အမည်</th><th>ပမာဏ</th><th>ရက်စွဲ</th><th>မှတ်ချက်</th><th>အခြေအနေ</th><th>လုပ်ဆောင်ချက်</th></tr></thead>
+<tbody id="rows"><tr><td colspan="6" align="center">စာရင်းမရှိသေးပါ</td></tr></tbody></table></div></div></div>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/12.1.0/firebase-app.js";
 import {getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/12.1.0/firebase-auth.js";
-import {getFirestore,collection,addDoc,doc,updateDoc,deleteDoc,onSnapshot,query,orderBy} from "https://www.gstatic.com/firebasejs/12.1.0/firebase-firestore.js";
-const firebaseConfig={apiKey:"AIzaSyAcgCC8_79C8MX27XX1X9LsbqO0DYBIO_Q",authDomain:"loan-ledger-a07ed.firebaseapp.com",projectId:"loan-ledger-a07ed",storageBucket:"loan-ledger-a07ed.firebasestorage.app",messagingSenderId:"799798182461",appId:"1:799798182461:web:d886333b470cc4594ea054",measurementId:"G-JCJDZ28ZR4"};
-const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app),provider=new GoogleAuthProvider();let user=null,items=[],unsub=null;
-const money=n=>new Intl.NumberFormat("en-US").format(Number(n)||0)+" Ks";const esc=s=>String(s??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[m]));date.value=new Date().toISOString().slice(0,10);
-loginBtn.onclick=async()=>{try{await signInWithPopup(auth,provider)}catch(e){alert("Login မအောင်မြင်ပါ: "+e.message)}};logoutBtn.onclick=()=>signOut(auth);
-onAuthStateChanged(auth,u=>{user=u;document.getElementById("user").textContent=u?u.email:"";loginBtn.style.display=u?"none":"block";logoutBtn.style.display=u?"block":"none";appEl.style.display=u?"block":"none";if(unsub)unsub();if(!u)return;const q=query(collection(db,"users",u.uid,"debts"),orderBy("createdAt","desc"));unsub=onSnapshot(q,s=>{items=s.docs.map(d=>({id:d.id,...d.data()}));render()})});
-const appEl=document.getElementById("app");
-form.onsubmit=async e=>{e.preventDefault();if(!user)return;await addDoc(collection(db,"users",user.uid,"debts"),{name:name.value.trim(),amount:Number(amount.value),date:date.value,note:note.value.trim(),paid:false,createdAt:Date.now()});e.target.reset();date.value=new Date().toISOString().slice(0,10)};
-function render(){const qv=search.value.toLowerCase().trim(),f=filter.value,list=items.filter(x=>(x.name+" "+(x.note||"")).toLowerCase().includes(qv)&&(f==="all"||(f==="paid"&&x.paid)||(f==="due"&&!x.paid)));people.textContent=new Set(items.map(x=>x.name.trim())).size;total.textContent=money(items.reduce((s,x)=>s+Number(x.amount),0));due.textContent=money(items.filter(x=>!x.paid).reduce((s,x)=>s+Number(x.amount),0));rows.innerHTML="";empty.style.display=list.length?"none":"block";list.forEach(x=>{const tr=document.createElement("tr");tr.innerHTML=`<td>${esc(x.name)}</td><td>${money(x.amount)}</td><td>${esc(x.date)}</td><td>${esc(x.note)}</td><td><span class="badge ${x.paid?"paid":"due"}">${x.paid?"ဆပ်ပြီး":"မဆပ်ရသေး"}</span></td><td class="actions"><button data-act="toggle" data-id="${x.id}">${x.paid?"ပြန်မဆပ်ရ":"ဆပ်ပြီးမှတ်"}</button><button class="del" data-act="del" data-id="${x.id}">ဖျက်</button></td>`;rows.appendChild(tr)})}
-rows.onclick=async e=>{const b=e.target.closest("button");if(!b)return;const id=b.dataset.id;if(b.dataset.act==="del"){if(confirm("ဒီစာရင်းကို ဖျက်မလား?"))await deleteDoc(doc(db,"users",user.uid,"debts",id))}else{const x=items.find(a=>a.id===id);await updateDoc(doc(db,"users",user.uid,"debts",id),{paid:!x.paid})}};search.oninput=render;filter.onchange=render;
+import {getFirestore,collection,addDoc,updateDoc,deleteDoc,doc,onSnapshot,query,orderBy} from "https://www.gstatic.com/firebasejs/12.1.0/firebase-firestore.js";
+const firebaseConfig={apiKey:"AIzaSyAcgCC8_79C8MX27XX1X9Lsbq0DYYlO_Q",authDomain:"loan-ledger-7a1ee.firebaseapp.com",projectId:"loan-ledger-7a1ee",storageBucket:"loan-ledger-7a1ee.firebasestorage.app",messagingSenderId:"19102450376",appId:"1:19102450376:web:10c85c2c954e3d1acb7c41"};
+const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app),provider=new GoogleAuthProvider();
+const money=n=>new Intl.NumberFormat("en-US").format(Number(n)||0)+" Ks";
+onAuthStateChanged(auth,u=>{
+  if(u){
+    document.getElementById("loginBtn").style.display="none";
+    document.getElementById("userApp").style.display="flex";
+    document.getElementById("userEmail").textContent=u.email;
+    document.getElementById("app").style.display="block";
+    loadData(u.uid);
+  }else{
+    document.getElementById("loginBtn").style.display="block";
+    document.getElementById("userApp").style.display="none";
+    document.getElementById("app").style.display="none";
+  }
+});
+loginBtn.onclick=()=>signInWithPopup(auth,provider).catch(e=>alert(e.message));
+logoutBtn.onclick=()=>signOut(auth);
+
+form.onsubmit=async e=>{
+  e.preventDefault();
+  if(!auth.currentUser)return;
+  try{
+    await addDoc(collection(db,"users",auth.currentUser.uid,"loans"),{
+      name:name.value.trim(),
+      amount:Number(amount.value),
+      date:date.value.trim(),
+      note:note.value.trim(),
+      status:"မပေးရသေး",
+      createdAt:new Date()
+    });
+    form.reset();
+  }catch(err){alert(err.message);}
+};
+
+function loadData(uid){
+  onSnapshot(query(collection(db,"users",uid,"loans"),orderBy("createdAt","desc")),snapshot=>{
+    let html="",total=0,count=snapshot.size;
+    snapshot.forEach(docSnap=>{
+      let d=docSnap.data();
+      total+=d.amount;
+      html+=`<tr><td>${d.name}</td><td>${money(d.amount)}</td><td>${d.date}</td><td>${d.note}</td><td>${d.status}</td><td><button onclick="del('${docSnap.id}')">ဖျက်မည်</button></td></tr>`;
+    });
+    rows.innerHTML=html||`<tr><td colspan="6" align="center">စာရင်းမရှိသေးပါ</td></tr>`;
+    totalCount.textContent=count;
+    totalAmount.textContent=money(total);
+    totalBalance.textContent=money(total);
+  });
+}
+window.del=async id=>{
+  if(confirm("ဖျက်မှာ သေချာပြီလား?")&&auth.currentUser){
+    await deleteDoc(doc(db,"users",auth.currentUser.uid,"loans",id));
+  }
+};
 </script></body></html>
