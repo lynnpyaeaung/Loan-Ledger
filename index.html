@@ -1,73 +1,116 @@
-<!doctype html><html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<style>*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Noto Sans Myanmar",sans-serif;background:#f3f4f6;color:#1f2937}</style></head><body><div class="wrap">
-<div class="top"><div><h1>📑 အကြွေးစာရင်း</h1><div class="sub">Google Account ဖြင့် Login ဝင်ပြီး Cloud မှာ သိမ်းထားနိုင်ပါတယ်</div></div><button id="loginBtn" style="display:none">Google ဖြင့် ဝင်ရန်</button><div id="userApp" style="display:none"><span id="userEmail"></span> <button id="logoutBtn">Logout</button></div></div>
-<div id="app" style="display:none"><div class="cards"><div class="card">လူအရေအတွက်<br><b id="totalCount">0</b></div><div class="card">အကြွေးစုစုပေါင်း<br><b id="totalAmount">0 Ks</b></div><div class="card">အကြွေးကျန်<br><b id="totalBalance">0 Ks</b></div></div>
-<div class="panel"><h3>+ အကြွေးအသစ်ထည့်ရန်</h3><form id="form" class="toolbar">
-<input id="name" placeholder="လူနာမည်" required>
-<input id="amount" type="number" placeholder="ငွေပမာဏ (Ks)" required>
-<input id="date" placeholder="ရက်စွဲ" required>
-<input id="note" placeholder="မှတ်ချက်" required>
-<button type="submit" id="saveBtn">သိမ်းမယ်</button>
-</form></div>
-<div class="panel"><div class="toolbar"><input id="search" placeholder="🔍 လူအမည် / မှတ်ချက် ဖြင့် ရှာရန်"></div>
-<table width="100%"><thead><tr><th>အမည်</th><th>ပမာဏ</th><th>ရက်စွဲ</th><th>မှတ်ချက်</th><th>အခြေအနေ</th><th>လုပ်ဆောင်ချက်</th></tr></thead>
-<tbody id="rows"><tr><td colspan="6" align="center">စာရင်းမရှိသေးပါ</td></tr></tbody></table></div></div></div>
+<!doctype html>
+<html lang="my">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Noto Sans Myanmar",sans-serif;background:#f3f4f6;color:#1f2937}</style>
+</head>
+<body>
+<div style="max-width:600px;margin:20px auto;padding:15px">
+  <h2>📑 အကြွေးစာရင်း</h2>
+  <div id="loginSection"><button id="loginBtn">Google ဖြင့် ဝင်ရန်</button></div>
+  <div id="app" style="display:none">
+    <p>Logged in as: <span id="userEmail"></span> <button id="logoutBtn">Logout</button></p>
+    
+    <form id="form" style="background:#fff;padding:15px;margin-bottom:15px;border-radius:8px">
+      <h3>+ အကြွေးအသစ်ထည့်ရန်</h3>
+      <div style="margin-bottom:10px"><input id="name" placeholder="လူနာမည်" required style="width:100%;padding:8px"></div>
+      <div style="margin-bottom:10px"><input id="amount" type="number" placeholder="ငွေပမာဏ (Ks)" required style="width:100%;padding:8px"></div>
+      <div style="margin-bottom:10px"><input id="date" type="date" required style="width:100%;padding:8px"></div>
+      <div style="margin-bottom:10px"><input id="note" placeholder="မှတ်ချက်" style="width:100%;padding:8px"></div>
+      <button type="submit" id="saveBtn" style="padding:8px 15px;background:#2563eb;color:#fff;border:none;border-radius:4px">သိမ်းမယ်</button>
+    </form>
+
+    <div style="margin-bottom:15px"><input id="search" placeholder="🔍 ရှာရန်..." style="width:100%;padding:8px"></div>
+    
+    <div class="cards" style="display:flex;gap:10px;margin-bottom:15px">
+      <div style="background:#fff;padding:10px;flex:1;border-radius:8px">လူအရေအတွက်: <b id="totalCount">0</b></div>
+      <div style="background:#fff;padding:10px;flex:1;border-radius:8px">စုစုပေါင်း: <b id="totalAmount">0 Ks</b></div>
+      <div style="background:#fff;padding:10px;flex:1;border-radius:8px">အကြွေးကျန်: <b id="due">0 Ks</b></div>
+    </div>
+
+    <table width="100%" border="1" style="border-collapse:collapse;background:#fff">
+      <thead><tr><th>အမည်</th><th>ပမာဏ</th><th>ရက်စွဲ</th><th>မှတ်ချက်</th><th>လုပ်ဆောင်ချက်</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <div id="empty" style="text-align:center;padding:10px">စာရင်းမရှိသေးပါ</div>
+  </div>
+</div>
+
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/12.1.0/firebase-app.js";
 import {getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/12.1.0/firebase-auth.js";
-import {getFirestore,collection,addDoc,updateDoc,deleteDoc,doc,onSnapshot,query,orderBy} from "https://www.gstatic.com/firebasejs/12.1.0/firebase-firestore.js";
+import {getFirestore,collection,addDoc,deleteDoc,doc,onSnapshot,query,orderBy} from "https://www.gstatic.com/firebasejs/12.1.0/firebase-firestore.js";
+
 const firebaseConfig={apiKey:"AIzaSyAcgCC8_79C8MX27XX1X9Lsbq0DYYlO_Q",authDomain:"loan-ledger-7a1ee.firebaseapp.com",projectId:"loan-ledger-7a1ee",storageBucket:"loan-ledger-7a1ee.firebasestorage.app",messagingSenderId:"19102450376",appId:"1:19102450376:web:10c85c2c954e3d1acb7c41"};
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app),provider=new GoogleAuthProvider();
 const money=n=>new Intl.NumberFormat("en-US").format(Number(n)||0)+" Ks";
+
 onAuthStateChanged(auth,u=>{
   if(u){
-    document.getElementById("loginBtn").style.display="none";
-    document.getElementById("userApp").style.display="flex";
-    document.getElementById("userEmail").textContent=u.email;
-    document.getElementById("app").style.display="block";
+    loginSection.style.display="none";
+    app.style.display="block";
+    userEmail.textContent=u.email;
     loadData(u.uid);
   }else{
-    document.getElementById("loginBtn").style.display="block";
-    document.getElementById("userApp").style.display="none";
-    document.getElementById("app").style.display="none";
+    loginSection.style.display="block";
+    app.style.display="none";
   }
 });
+
 loginBtn.onclick=()=>signInWithPopup(auth,provider).catch(e=>alert(e.message));
 logoutBtn.onclick=()=>signOut(auth);
 
-form.onsubmit=async e=>{
+date.value = new Date().toISOString().slice(0, 10);
+
+form.onsubmit = async e => {
   e.preventDefault();
-  if(!auth.currentUser)return;
-  try{
-    await addDoc(collection(db,"users",auth.currentUser.uid,"loans"),{
-      name:name.value.trim(),
-      amount:Number(amount.value),
-      date:date.value.trim(),
-      note:note.value.trim(),
-      status:"မပေးရသေး",
-      createdAt:new Date()
+  if(!auth.currentUser) return;
+  try {
+    await addDoc(collection(db, "users", auth.currentUser.uid, "debts"), {
+      name: name.value.trim(),
+      amount: Number(amount.value),
+      date: date.value,
+      note: note.value.trim(),
+      paid: false,
+      createdAt: Date.now()
     });
     form.reset();
-  }catch(err){alert(err.message);}
-};
-
-function loadData(uid){
-  onSnapshot(query(collection(db,"users",uid,"loans"),orderBy("createdAt","desc")),snapshot=>{
-    let html="",total=0,count=snapshot.size;
-    snapshot.forEach(docSnap=>{
-      let d=docSnap.data();
-      total+=d.amount;
-      html+=`<tr><td>${d.name}</td><td>${money(d.amount)}</td><td>${d.date}</td><td>${d.note}</td><td>${d.status}</td><td><button onclick="del('${docSnap.id}')">ဖျက်မည်</button></td></tr>`;
-    });
-    rows.innerHTML=html||`<tr><td colspan="6" align="center">စာရင်းမရှိသေးပါ</td></tr>`;
-    totalCount.textContent=count;
-    totalAmount.textContent=money(total);
-    totalBalance.textContent=money(total);
-  });
-}
-window.del=async id=>{
-  if(confirm("ဖျက်မှာ သေချာပြီလား?")&&auth.currentUser){
-    await deleteDoc(doc(db,"users",auth.currentUser.uid,"loans",id));
+    date.value = new Date().toISOString().slice(0, 10);
+  } catch(err) {
+    alert(err.message);
   }
 };
-</script></body></html>
+
+let list = [];
+function render() {
+  let qv = search.value.toLowerCase().trim();
+  let items = list.filter(x => (x.name + " " + (x.note || "")).toLowerCase().includes(qv));
+  rows.innerHTML = "";
+  items.forEach(x => {
+    rows.innerHTML += `<tr><td>${x.name}</td><td>${money(x.amount)}</td><td>${x.date}</td><td>${x.note || ""}</td><td><button onclick="del('${x.id}')">ဖျက်မည်</button></td></tr>`;
+  });
+  empty.style.display = items.length ? "none" : "block";
+  totalCount.textContent = new Set(items.map(x => x.name.trim())).size;
+  totalAmount.textContent = money(items.reduce((s, x) => s + Number(x.amount), 0));
+  due.textContent = money(items.filter(x => !x.paid).reduce((s, x) => s + Number(x.amount), 0));
+}
+
+search.oninput = render;
+
+function loadData(uid) {
+  onSnapshot(query(collection(db, "users", uid, "debts"), orderBy("createdAt", "desc")), snap => {
+    list = [];
+    snap.forEach(d => list.push({id: d.id, ...d.data()}));
+    render();
+  });
+}
+
+window.del = async id => {
+  if(confirm("ဖျက်မှာ သေချာပြီလား?") && auth.currentUser) {
+    await deleteDoc(doc(db, "users", auth.currentUser.uid, "debts", id));
+  }
+};
+</script>
+</body>
+</html>
