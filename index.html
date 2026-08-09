@@ -8,32 +8,32 @@
 <body>
 <div style="max-width:600px;margin:20px auto;padding:15px">
   <h2>📑 အကြွေးစာရင်း</h2>
-  <div id="loginSection"><button id="loginBtn">Google ဖြင့် ဝင်ရန်</button></div>
+  <div id="loginSection"><button id="loginBtn" style="padding:10px 20px;background:#2563eb;color:#fff;border:none;border-radius:6px;cursor:pointer">Google ဖြင့် ဝင်ရန်</button></div>
   <div id="app" style="display:none">
-    <p>Logged in as: <span id="userEmail"></span> <button id="logoutBtn">Logout</button></p>
+    <p>Logged in as: <span id="userEmail"></span> <button id="logoutBtn" style="padding:4px 8px;cursor:pointer">Logout</button></p>
     
-    <form id="form" style="background:#fff;padding:15px;margin-bottom:15px;border-radius:8px">
+    <form id="form" style="background:#fff;padding:15px;margin-bottom:15px;border-radius:8px;box-shadow:0 1px 3px rgba(0,0,0,0.1)">
       <h3>+ အကြွေးအသစ်ထည့်ရန်</h3>
-      <div style="margin-bottom:10px"><input id="name" placeholder="လူနာမည်" required style="width:100%;padding:8px"></div>
-      <div style="margin-bottom:10px"><input id="amount" type="number" placeholder="ငွေပမာဏ (Ks)" required style="width:100%;padding:8px"></div>
-      <div style="margin-bottom:10px"><input id="date" type="date" required style="width:100%;padding:8px"></div>
-      <div style="margin-bottom:10px"><input id="note" placeholder="မှတ်ချက်" style="width:100%;padding:8px"></div>
-      <button type="submit" id="saveBtn" style="padding:8px 15px;background:#2563eb;color:#fff;border:none;border-radius:4px">သိမ်းမယ်</button>
+      <div style="margin-bottom:10px"><input id="name" placeholder="လူနာမည်" required style="width:100%;padding:8px;border:1px solid #d1d5db;border-radius:4px"></div>
+      <div style="margin-bottom:10px"><input id="amount" type="number" placeholder="ငွေပမာဏ (Ks)" required style="width:100%;padding:8px;border:1px solid #d1d5db;border-radius:4px"></div>
+      <div style="margin-bottom:10px"><input id="date" type="date" required style="width:100%;padding:8px;border:1px solid #d1d5db;border-radius:4px"></div>
+      <div style="margin-bottom:10px"><input id="note" placeholder="မှတ်ချက်" style="width:100%;padding:8px;border:1px solid #d1d5db;border-radius:4px"></div>
+      <button type="submit" id="saveBtn" style="padding:8px 15px;background:#2563eb;color:#fff;border:none;border-radius:4px;cursor:pointer">သိမ်းမယ်</button>
     </form>
 
-    <div style="margin-bottom:15px"><input id="search" placeholder="🔍 ရှာရန်..." style="width:100%;padding:8px"></div>
+    <div style="margin-bottom:15px"><input id="search" placeholder="🔍 ရှာရန်..." style="width:100%;padding:8px;border:1px solid #d1d5db;border-radius:4px"></div>
     
-    <div class="cards" style="display:flex;gap:10px;margin-bottom:15px">
-      <div style="background:#fff;padding:10px;flex:1;border-radius:8px">လူအရေအတွက်: <b id="totalCount">0</b></div>
-      <div style="background:#fff;padding:10px;flex:1;border-radius:8px">စုစုပေါင်း: <b id="totalAmount">0 Ks</b></div>
-      <div style="background:#fff;padding:10px;flex:1;border-radius:8px">အကြွေးကျန်: <b id="due">0 Ks</b></div>
+    <div style="display:flex;gap:10px;margin-bottom:15px">
+      <div style="background:#fff;padding:10px;flex:1;border-radius:8px;box-shadow:0 1px 3px rgba(0,0,0,0.1)">လူအရေအတွက်: <b id="totalCount">0</b></div>
+      <div style="background:#fff;padding:10px;flex:1;border-radius:8px;box-shadow:0 1px 3px rgba(0,0,0,0.1)">စုစုပေါင်း: <b id="totalAmount">0 Ks</b></div>
+      <div style="background:#fff;padding:10px;flex:1;border-radius:8px;box-shadow:0 1px 3px rgba(0,0,0,0.1)">အကြွေးကျန်: <b id="due">0 Ks</b></div>
     </div>
 
-    <table width="100%" border="1" style="border-collapse:collapse;background:#fff">
-      <thead><tr><th>အမည်</th><th>ပမာဏ</th><th>ရက်စွဲ</th><th>မှတ်ချက်</th><th>လုပ်ဆောင်ချက်</th></tr></thead>
+    <table width="100%" border="1" style="border-collapse:collapse;background:#fff;text-align:left;">
+      <thead><tr style="background:#e5e7eb;"><th style="padding:8px">အမည်</th><th style="padding:8px">ပမာဏ</th><th style="padding:8px">ရက်စွဲ</th><th style="padding:8px">မှတ်ချက်</th><th style="padding:8px">လုပ်ဆောင်ချက်</th></tr></thead>
       <tbody id="rows"></tbody>
     </table>
-    <div id="empty" style="text-align:center;padding:10px">စာရင်းမရှိသေးပါ</div>
+    <div id="empty" style="text-align:center;padding:15px;background:#fff;margin-top:-1px">စာရင်းမရှိသေးပါ</div>
   </div>
 </div>
 
@@ -41,15 +41,16 @@
 import {initializeApp} from "https://www.gstatic.com/firebasejs/12.1.0/firebase-app.js";
 import {getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/12.1.0/firebase-auth.js";
 import {getFirestore,collection,addDoc,deleteDoc,doc,onSnapshot,query,orderBy} from "https://www.gstatic.com/firebasejs/12.1.0/firebase-firestore.js";
-const firebaseConfig = {
-  apiKey: "AIzaSyAcgCC8_79C8MX27XX1X9LsbqO0DYBIO_Q",
+
+const firebaseConfig={
+  apiKey: "AIzaSyAcgCC8_79C8MX27XX1X9Lsbq0DYYlO_Q",
   authDomain: "loan-ledger-a07ed.firebaseapp.com",
   projectId: "loan-ledger-a07ed",
   storageBucket: "loan-ledger-a07ed.firebasestorage.app",
   messagingSenderId: "799798182461",
-  appId: "1:799798182461:web:d886333b470cc4594ea054",
-  measurementId: "G-JCJDZ28ZR4"
+  appId: "1:799798182461:web:d886333b470cc4594ea054"
 };
+
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app),provider=new GoogleAuthProvider();
 const money=n=>new Intl.NumberFormat("en-US").format(Number(n)||0)+" Ks";
 
@@ -95,7 +96,7 @@ function render() {
   let items = list.filter(x => (x.name + " " + (x.note || "")).toLowerCase().includes(qv));
   rows.innerHTML = "";
   items.forEach(x => {
-    rows.innerHTML += `<tr><td>${x.name}</td><td>${money(x.amount)}</td><td>${x.date}</td><td>${x.note || ""}</td><td><button onclick="del('${x.id}')">ဖျက်မည်</button></td></tr>`;
+    rows.innerHTML += `<tr><td style="padding:8px">${x.name}</td><td style="padding:8px">${money(x.amount)}</td><td style="padding:8px">${x.date}</td><td style="padding:8px">${x.note || ""}</td><td style="padding:8px"><button onclick="del('${x.id}')" style="padding:3px 6px;background:#dc2626;color:#fff;border:none;border-radius:4px;cursor:pointer">ဖျက်မည်</button></td></tr>`;
   });
   empty.style.display = items.length ? "none" : "block";
   totalCount.textContent = new Set(items.map(x => x.name.trim())).size;
